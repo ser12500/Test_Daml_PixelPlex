@@ -1,0 +1,63 @@
+Transactions: 
+  TX 0 1970-01-01T00:00:00Z (Test:13:14)
+  #0:0
+  │   consumed by: #1:0
+  │   referenced by #1:0
+  │   disclosed to (since): 'BikeProvider' (0)
+  └─> 'BikeProvider' creates BikeRental:Bike
+                     with
+                       bikeId = "bike-123"; provider = 'BikeProvider'
+  
+  TX 1 1970-01-01T00:00:00Z (Test:18:18)
+  #1:0
+  │   disclosed to (since): 'BikeProvider' (1)
+  └─> 'BikeProvider' exercises RentProposal on #0:0 (BikeRental:Bike)
+                     with
+                       customer = 'Customer'
+      children:
+      #1:1
+      │   consumed by: #2:0
+      │   referenced by #2:0
+      │   disclosed to (since): 'BikeProvider' (1), 'Customer' (1)
+      └─> 'BikeProvider' creates BikeRental:BikeRentalProposal
+                         with
+                           bike =
+                             (BikeRental:Bike with
+                                bikeId = "bike-123"; provider = 'BikeProvider');
+                           provider = 'BikeProvider';
+                           customer = 'Customer'
+  
+  TX 2 1970-01-01T00:00:00Z (Test:21:19)
+  #2:0
+  │   disclosed to (since): 'BikeProvider' (2), 'Customer' (2)
+  └─> 'Customer' exercises Accept_Proposal on #1:1 (BikeRental:BikeRentalProposal)
+      children:
+      #2:1
+      │   consumed by: #3:0
+      │   referenced by #3:0
+      │   disclosed to (since): 'BikeProvider' (2), 'Customer' (2)
+      └─> 'BikeProvider' and 'Customer' create BikeRental:BikeRentalAgreement
+                                        with
+                                          bike =
+                                            (BikeRental:Bike with
+                                               bikeId = "bike-123"; provider = 'BikeProvider');
+                                          provider = 'BikeProvider';
+                                          customer = 'Customer'
+  
+  TX 3 1970-01-01T00:00:00Z (Test:24:22)
+  #3:0
+  │   disclosed to (since): 'BikeProvider' (3), 'Customer' (3)
+  └─> 'Customer' exercises Close_Agreement on #2:1 (BikeRental:BikeRentalAgreement)
+      children:
+      #3:1
+      │   disclosed to (since): 'BikeProvider' (3), 'Customer' (3)
+      └─> 'BikeProvider' creates BikeRental:Bike
+                         with
+                           bikeId = "bike-123"; provider = 'BikeProvider'
+
+Active contracts:  #3:1
+
+Return value: {}
+
+Trace: 
+  00b1a60c96c35ff84c28815bb248c8984c329c21d9ebd0d3802ada7051a6231cf4

@@ -1,0 +1,75 @@
+module BikeRental where
+
+template Bike
+  with
+    bikeId : Text
+    provider : Party
+  where
+    signatory provider
+
+    choice RentProposal : ContractId BikeRentalProposal
+      with
+        customer : Party
+      controller provider
+      do
+        create BikeRentalProposal
+          with
+            bike = Bike with bikeId = bikeId; provider = provider
+            provider = provider
+            customer = customer
+
+--предложение аренды
+template BikeRentalProposal
+  with
+    bike : Bike
+    provider : Party
+    customer : Party
+  where
+    signatory provider
+    observer customer
+
+    choice Accept_Proposal : ContractId BikeRentalAgreement
+      controller customer
+      do
+        create BikeRentalAgreement
+          with
+            bike = bike
+            provider = provider
+            customer = customer
+
+    choice Reject_Proposal : ContractId Bike
+      controller customer
+      do
+        create Bike with
+          bikeId = bike.bikeId
+          provider = bike.provider
+
+    choice Expire_Proposal : ContractId Bike
+      controller provider
+      do
+        create Bike with
+          bikeId = bike.bikeId
+          provider = bike.provider
+
+--соглашение об аренде
+template BikeRentalAgreement
+  with
+    bike : Bike
+    provider : Party
+    customer : Party
+  where
+    signatory [provider, customer]
+
+    choice Close_Agreement : ContractId Bike
+      controller customer
+      do
+        create Bike with
+          bikeId = bike.bikeId
+          provider = bike.provider
+
+    choice Expire_Agreement : ContractId Bike
+      controller provider
+      do
+        create Bike with
+          bikeId = bike.bikeId
+          provider = bike.provider

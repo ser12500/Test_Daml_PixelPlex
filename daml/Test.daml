@@ -1,0 +1,28 @@
+module Test where
+
+import Daml.Script
+import BikeRental
+
+
+setup : Script ()
+setup = script do
+  
+  provider <- allocateParty "BikeProvider"
+  customer <- allocateParty "Customer"
+
+  bikeCid <- submit provider do
+    createCmd Bike with
+      bikeId = "bike-123"
+      provider = provider
+
+  proposalCid <- submit provider do
+    exerciseCmd bikeCid (RentProposal with customer = customer)
+
+  agreementCid <- submit customer do
+    exerciseCmd proposalCid Accept_Proposal
+
+  returnedBikeCid <- submit customer do
+    exerciseCmd agreementCid Close_Agreement
+
+  debug returnedBikeCid
+  return ()
