@@ -7,16 +7,18 @@ template Bike
   where
     signatory provider
 
-    choice RentProposal : ContractId BikeRentalProposal
+    nonconsuming choice RentProposal : ContractId BikeRentalProposal
       with
         customer : Party
       controller provider
       do
-        create BikeRentalProposal
+        proposalCid <- create BikeRentalProposal
           with
             bike = Bike with bikeId = bikeId; provider = provider
             provider = provider
             customer = customer
+        archive self
+        return proposalCid
 
 --предложение аренды
 template BikeRentalProposal
@@ -28,28 +30,34 @@ template BikeRentalProposal
     signatory provider
     observer customer
 
-    choice Accept_Proposal : ContractId BikeRentalAgreement
+    nonconsuming choice Accept_Proposal : ContractId BikeRentalAgreement
       controller customer
       do
-        create BikeRentalAgreement
+        agreementCid <- create BikeRentalAgreement
           with
             bike = bike
             provider = provider
             customer = customer
+        archive self
+        return agreementCid
 
-    choice Reject_Proposal : ContractId Bike
+    nonconsuming choice Reject_Proposal : ContractId Bike
       controller customer
       do
-        create Bike with
+        bikeCid <- create Bike with
           bikeId = bike.bikeId
           provider = bike.provider
+        archive self
+        return bikeCid
 
-    choice Expire_Proposal : ContractId Bike
+    nonconsuming choice Expire_Proposal : ContractId Bike
       controller provider
       do
-        create Bike with
+        bikeCid <- create Bike with
           bikeId = bike.bikeId
           provider = bike.provider
+        archive self
+        return bikeCid
 
 --соглашение об аренде
 template BikeRentalAgreement
@@ -60,16 +68,20 @@ template BikeRentalAgreement
   where
     signatory [provider, customer]
 
-    choice Close_Agreement : ContractId Bike
+    nonconsuming choice Close_Agreement : ContractId Bike
       controller customer
       do
-        create Bike with
+        bikeCid <- create Bike with
           bikeId = bike.bikeId
           provider = bike.provider
+        archive self
+        return bikeCid
 
-    choice Expire_Agreement : ContractId Bike
+    nonconsuming choice Expire_Agreement : ContractId Bike
       controller provider
       do
-        create Bike with
+        bikeCid <- create Bike with
           bikeId = bike.bikeId
           provider = bike.provider
+        archive self
+        return bikeCid

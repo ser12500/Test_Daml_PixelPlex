@@ -55,6 +55,9 @@ TX 1 1970-01-01T00:00:00Z (Test:18:18)
                                bikeId = "bike-123"; provider = 'BikeProvider');
                           provider = 'BikeProvider';
                           customer = 'Customer'
+                           #1:2
+      │   disclosed to (since): 'BikeProvider' (1)
+      └─> 'BikeProvider' exercises Archive on #0:0 (BikeRental:Bike)
 ```
 
 **Описание:** Провайдер создает предложение об аренде для клиента. Контракт велосипеда (#0:0) потребляется, создается новое предложение (#1:1).
@@ -80,6 +83,9 @@ TX 2 1970-01-01T00:00:00Z (Test:21:19)
                                            bikeId = "bike-123"; provider = 'BikeProvider');
                                       provider = 'BikeProvider';
                                       customer = 'Customer'
+                                        #2:2
+      │   disclosed to (since): 'BikeProvider' (2), 'Customer' (2)
+      └─> 'BikeProvider' exercises Archive on #1:1 (BikeRental:BikeRentalProposal)
 ```
 
 **Описание:** Клиент принимает предложение об аренде. Предложение (#1:1) потребляется, создается соглашение об аренде (#2:1), подписанное обеими сторонами.
@@ -99,6 +105,9 @@ TX 3 1970-01-01T00:00:00Z (Test:24:22)
     └─> 'BikeProvider' creates BikeRental:Bike
                         with
                           bikeId = "bike-123"; provider = 'BikeProvider'
+                             #3:2
+      │   disclosed to (since): 'BikeProvider' (3), 'Customer' (3)
+      └─> 'BikeProvider' and 'Customer' exercise Archive on #2:1 (BikeRental:BikeRentalAgreement)
 ```
 
 **Описание:** Клиент завершает аренду. Соглашение (#2:1) потребляется, велосипед возвращается в доступное состояние (#3:1).
